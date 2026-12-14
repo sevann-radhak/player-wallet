@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PlayerWallet.ConsoleApp/PlayerWallet.ConsoleApp.csproj" />
+    <Project Path="src/PlayerWallet.Core/PlayerWallet.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PlayerWallet.Tests/PlayerWallet.Tests.csproj" />
+  </Folder>
+</Solution>
