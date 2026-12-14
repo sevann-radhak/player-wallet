@@ -1,13 +1,13 @@
-using System.Diagnostics.CodeAnalysis;
-
 namespace PlayerWallet.Core.Wallets;
 
 /// <summary>The outcome of a wallet operation. An expected rejection is not an exception.</summary>
 public sealed class Result<T>
 {
+    private readonly T? _value;
+
     private Result(T? value, WalletError? error)
     {
-        Value = value;
+        _value = value;
         Error = error;
     }
 
@@ -15,9 +15,8 @@ public sealed class Result<T>
 
     public bool IsSuccess => Error is null;
 
-    [AllowNull]
     public T Value => IsSuccess
-        ? field!
+        ? _value!
         : throw new InvalidOperationException($"A rejected operation has no value: {Error}.");
 
     public static Result<T> Success(T value)
