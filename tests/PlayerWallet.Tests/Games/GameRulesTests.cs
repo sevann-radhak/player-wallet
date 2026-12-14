@@ -77,6 +77,18 @@ public class GameRulesTests
             () => new OutcomeBand(name, weight, Parse(min), Parse(max)));
     }
 
+    [Theory]
+    [InlineData(0, "0", "1")]
+    [InlineData(1, "-1", "1")]
+    [InlineData(1, "2", "1")]
+    public void A_band_error_names_the_outcome(int weight, string min, string max)
+    {
+        ArgumentException error = Assert.ThrowsAny<ArgumentException>(
+            () => new OutcomeBand("BigWin", weight, Parse(min), Parse(max)));
+
+        Assert.Contains("BigWin", error.Message);
+    }
+
     private static decimal Parse(string value)
     {
         return decimal.Parse(value, CultureInfo.InvariantCulture);

@@ -1,6 +1,6 @@
 # Player Wallet
 
-A .NET console application that mimics a player wallet with a simple slot game.
+A .NET console application that simulates a player wallet with a simple slot game.
 The player deposits, withdraws and bets. The balance starts at $0.
 
 ## Run and test
@@ -134,7 +134,7 @@ The table is configuration.
 
 | Topic | How it would grow |
 |---|---|
-| Persistence | A wallet row and a transactions table, updated in one database transaction. A unique index on the operation id. |
+| Persistence | A wallet row and a transactions table, updated in one database transaction. Two unique indexes: one on the operation id for deposits, withdrawals and bets, and one on the round id for its close (settlement or refund). |
 | Crash recovery | At start, find bets without a close, then settle or refund them. |
 | Several instances | A stateless API. The database resolves concurrent changes for one player. |
 | Events for bonuses | An outbox table, then publish to a message broker. |

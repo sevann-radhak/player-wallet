@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -19,8 +18,7 @@ try
         ContentRootPath = AppContext.BaseDirectory
     });
 
-    GameSettings settings = builder.Configuration.GetSection("Game").Get<GameSettings>() ?? new GameSettings();
-    rules = settings.ToRules();
+    rules = GameSettings.LoadRules(builder.Configuration);
 }
 catch (Exception exception)
 {

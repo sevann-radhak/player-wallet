@@ -1,7 +1,7 @@
 namespace PlayerWallet.Core.Wallets;
 
 /// <summary>An amount of money: never negative, at most two decimals.</summary>
-public readonly record struct Money : IComparable<Money>
+public readonly record struct Money
 {
     private Money(decimal value)
     {
@@ -17,14 +17,14 @@ public readonly record struct Money : IComparable<Money>
 
     public static bool TryFrom(decimal value, out Money money)
     {
-        bool isValid = value >= 0 && value <= MaxValue.Value && decimal.Round(value, 2) == value;
+        bool isValid = value >= 0 && value <= MaxValue.Value && value.Scale <= 2;
         money = isValid ? new Money(value) : Zero;
         return isValid;
     }
 
     public static Money From(decimal value)
     {
-        return TryFrom(value, out var money)
+        return TryFrom(value, out Money money)
             ? money
             : throw new ArgumentOutOfRangeException(nameof(value), value, "Not a valid amount of money.");
     }
@@ -53,31 +53,16 @@ public readonly record struct Money : IComparable<Money>
         return left.Value > right.Value;
     }
 
-    public static bool operator <=(Money left, Money right)
-    {
-        return left.Value <= right.Value;
-    }
-
-    public static bool operator >=(Money left, Money right)
-    {
-        return left.Value >= right.Value;
-    }
-
     /// <summary>Multiplies by a factor in hundredths: 707 means x7.07.</summary>
     public Money MultiplyByHundredths(int hundredths)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(hundredths);
 
-        // ToEven favours neither the player nor the house over many rounds.
+        // ToEven favors neither the player nor the house over many rounds.
         decimal product = decimal.Round(Value * (hundredths / 100m), 2, MidpointRounding.ToEven);
 
         return product <= MaxValue.Value
             ? new Money(product)
             : throw new OverflowException("The amount is above the maximum.");
-    }
-
-    public int CompareTo(Money other)
-    {
-        return Value.CompareTo(other.Value);
     }
 }

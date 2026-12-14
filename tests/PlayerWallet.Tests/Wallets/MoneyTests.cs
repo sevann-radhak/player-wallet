@@ -8,6 +8,8 @@ public class MoneyTests
     [Theory]
     [InlineData("-0.01")]
     [InlineData("10.555")]
+    [InlineData("1.000")]
+    [InlineData("0.99999999999999999999999999999")]
     [InlineData("792281625142643375935439503.36")]
     public void TryFrom_rejects_an_invalid_amount(string value)
     {
@@ -41,7 +43,6 @@ public class MoneyTests
         Assert.Equal(Money.From(13.50m), ten + three);
         Assert.Equal(Money.From(6.50m), ten - three);
         Assert.True(three < ten);
-        Assert.True(ten >= three);
     }
 
     [Fact]
