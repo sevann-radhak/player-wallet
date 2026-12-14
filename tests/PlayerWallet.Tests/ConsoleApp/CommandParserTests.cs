@@ -20,6 +20,12 @@ public class CommandParserTests
         Assert.Equal(new PlayerCommand(kind, Money.From(expected)), command);
     }
 
+    [Fact]
+    public void Ignores_a_byte_order_mark_from_a_pipe()
+    {
+        Assert.Equal(new PlayerCommand(CommandKind.Exit), CommandParser.Parse("\uFEFFexit"));
+    }
+
     [Theory]
     [InlineData("exit")]
     [InlineData(" EXIT ")]

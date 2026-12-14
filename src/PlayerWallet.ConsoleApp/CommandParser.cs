@@ -10,7 +10,8 @@ public static class CommandParser
 
     public static PlayerCommand Parse(string line)
     {
-        string[] words = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        // Some shells put a byte order mark before piped text.
+        string[] words = line.TrimStart('\uFEFF').Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 
         return words.Length == 0
             ? new PlayerCommand(CommandKind.Unknown)
