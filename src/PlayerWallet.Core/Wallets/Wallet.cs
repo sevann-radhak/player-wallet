@@ -9,6 +9,7 @@ public sealed class Wallet(TimeProvider timeProvider)
     private readonly Lock _lock = new();
     private readonly List<WalletTransaction> _transactions = [];
     private readonly Dictionary<Guid, WalletTransaction> _operations = [];
+    private readonly Dictionary<Guid, WalletTransaction> _closedRounds = [];
     private Money _balance = Money.Zero;
 
     public Money Balance
@@ -45,6 +46,24 @@ public sealed class Wallet(TimeProvider timeProvider)
         return Apply(operationId, TransactionType.Withdrawal, amount);
     }
 
+    /// <summary>Takes the money of a bet before the outcome is known.</summary>
+    public Result<WalletTransaction> PlaceBet(Guid roundId, Money amount)
+    {
+        return Apply(roundId, TransactionType.Bet, amount);
+    }
+
+    /// <summary>Closes a round with its win. A win of zero means that the bet lost.</summary>
+    public Result<WalletTransaction> SettleBet(Guid roundId, Money winAmount)
+    {
+        return CloseRound(roundId, TransactionType.Settlement, winAmount);
+    }
+
+    /// <summary>Closes a round that failed and returns the bet.</summary>
+    public Result<WalletTransaction> RefundBet(Guid roundId)
+    {
+        return CloseRound(roundId, TransactionType.Refund, winAmount: null);
+    }
+
     private Result<WalletTransaction> Apply(Guid operationId, TransactionType type, Money amount)
     {
         if (amount == Money.Zero)
@@ -63,7 +82,7 @@ public sealed class Wallet(TimeProvider timeProvider)
                     : Result<WalletTransaction>.Failure(WalletError.OperationConflict);
             }
 
-            var isDebit = type == TransactionType.Withdrawal;
+            bool isDebit = type is TransactionType.Withdrawal or TransactionType.Bet;
 
             if (isDebit && amount > _balance)
             {
@@ -71,15 +90,48 @@ public sealed class Wallet(TimeProvider timeProvider)
             }
 
             Money balanceAfter = isDebit ? _balance - amount : _balance + amount;
-            var transaction = new WalletTransaction(
-                operationId, type, amount, balanceAfter, timeProvider.GetUtcNow());
+            WalletTransaction transaction = Record(operationId, type, amount, balanceAfter);
 
             // Only accepted operations are stored, so a rejected one can be sent again.
             _operations.Add(operationId, transaction);
-            _transactions.Add(transaction);
-            _balance = balanceAfter;
 
             return Result<WalletTransaction>.Success(transaction);
         }
+    }
+
+    private Result<WalletTransaction> CloseRound(Guid roundId, TransactionType type, Money? winAmount)
+    {
+        lock (_lock)
+        {
+            // The first close wins: a repeated round cannot get a second result.
+            if (_closedRounds.TryGetValue(roundId, out WalletTransaction? closed))
+            {
+                return Result<WalletTransaction>.Success(closed);
+            }
+
+            if (!_operations.TryGetValue(roundId, out WalletTransaction? bet) || bet.Type != TransactionType.Bet)
+            {
+                return Result<WalletTransaction>.Failure(WalletError.RoundNotFound);
+            }
+
+            // A refund has no win: it returns the amount of the bet.
+            Money amount = winAmount ?? bet.Amount;
+            WalletTransaction transaction = Record(roundId, type, amount, _balance + amount);
+            _closedRounds.Add(roundId, transaction);
+
+            return Result<WalletTransaction>.Success(transaction);
+        }
+    }
+
+    // The caller holds the lock.
+    private WalletTransaction Record(Guid operationId, TransactionType type, Money amount, Money balanceAfter)
+    {
+        var transaction = new WalletTransaction(
+            operationId, type, amount, balanceAfter, timeProvider.GetUtcNow());
+
+        _transactions.Add(transaction);
+        _balance = balanceAfter;
+
+        return transaction;
     }
 }
