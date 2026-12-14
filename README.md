@@ -95,6 +95,27 @@ A round is two wallet operations: place the bet, then settle it. If the game or 
 fails, the bet is refunded. A round closes only once. The cost is one more state: a bet that is
 placed and not settled.
 
+```mermaid
+sequenceDiagram
+    participant C as Console
+    participant B as BettingService
+    participant W as Wallet
+    participant G as SlotGame
+    C->>B: PlayRound(roundId, bet)
+    B->>B: Check the bet limits
+    B->>W: PlaceBet(roundId, bet)
+    Note over W: The bet is taken first
+    B->>G: Play(bet)
+    alt The round completes
+        G-->>B: Win, zero if the bet lost
+        B->>W: SettleBet(roundId, win)
+        B-->>C: Win and new balance
+    else The game or the settlement fails
+        B->>W: RefundBet(roundId)
+        B--xC: The same exception
+    end
+```
+
 **Operations are idempotent.**
 Each operation has an id. The same id with the same data returns the first result and changes
 nothing. The console never retries, but a wallet API needs this. The cost is an index that grows
