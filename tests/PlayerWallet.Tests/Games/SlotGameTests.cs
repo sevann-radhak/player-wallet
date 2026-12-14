@@ -43,6 +43,18 @@ public class SlotGameTests
         Assert.Equal(0, random.Remaining);
     }
 
+    [Theory]
+    [InlineData(0, 2, "0.10")]
+    [InlineData(2, 10, "20.10")]
+    public void The_minimum_multiplier_is_excluded(int min, int max, string expected)
+    {
+        var rules = new GameRules(Money.From(1m), Money.From(10m), [new OutcomeBand("Win", 1, min, max)]);
+
+        Money win = new SlotGame(rules, new LowestRandomSource()).Play(Money.From(10m));
+
+        Assert.Equal(Money.From(decimal.Parse(expected, CultureInfo.InvariantCulture)), win);
+    }
+
     [Fact]
     public void The_results_follow_the_table()
     {
@@ -84,6 +96,15 @@ public class SlotGameTests
         for (int i = 0; i < 1_000; i++)
         {
             Assert.InRange(random.Next(3, 6), 3, 5);
+        }
+    }
+
+    // Always the lowest number that the game accepts.
+    private sealed class LowestRandomSource : IRandomSource
+    {
+        public int Next(int minInclusive, int maxExclusive)
+        {
+            return minInclusive;
         }
     }
 
