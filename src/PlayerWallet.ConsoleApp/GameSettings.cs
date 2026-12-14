@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using PlayerWallet.Core.Games;
 using PlayerWallet.Core.Wallets;
 
@@ -14,6 +15,16 @@ public sealed class GameSettings
     public decimal MaxBet { get; set; }
 
     public List<OutcomeSettings> Outcomes { get; set; } = [];
+
+    /// <summary>Reads the "Game" section. Throws if a key is unknown or the values are not valid rules.</summary>
+    public static GameRules LoadRules(IConfiguration configuration)
+    {
+        // Without this option, a misspelled key is ignored and the odds change in silence.
+        GameSettings settings = configuration.GetSection("Game")
+            .Get<GameSettings>(options => options.ErrorOnUnknownConfiguration = true) ?? new GameSettings();
+
+        return settings.ToRules();
+    }
 
     /// <summary>Throws <see cref="ArgumentException"/> if the values are not valid rules.</summary>
     public GameRules ToRules()
