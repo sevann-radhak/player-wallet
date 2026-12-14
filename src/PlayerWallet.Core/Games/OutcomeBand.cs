@@ -12,20 +12,22 @@ public sealed class OutcomeBand
     public OutcomeBand(string name, int weight, decimal minMultiplier, decimal maxMultiplier)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(weight);
 
-        Name = name;
+        if (weight <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(weight), weight, $"Outcome '{name}': the weight must be above zero.");
+        }
+
         Weight = weight;
-        MinHundredths = ToHundredths(minMultiplier, nameof(minMultiplier));
-        MaxHundredths = ToHundredths(maxMultiplier, nameof(maxMultiplier));
+        MinHundredths = ToHundredths(name, minMultiplier, nameof(minMultiplier));
+        MaxHundredths = ToHundredths(name, maxMultiplier, nameof(maxMultiplier));
 
         if (MinHundredths > MaxHundredths)
         {
             throw new ArgumentException($"Outcome '{name}': the minimum multiplier is above the maximum.");
         }
     }
-
-    public string Name { get; }
 
     /// <summary>Probability of this band, relative to the sum of all the weights.</summary>
     public int Weight { get; }
@@ -35,7 +37,7 @@ public sealed class OutcomeBand
 
     public int MaxHundredths { get; }
 
-    private static int ToHundredths(decimal multiplier, string paramName)
+    private static int ToHundredths(string name, decimal multiplier, string paramName)
     {
         bool isValid = multiplier >= 0
             && multiplier <= MultiplierLimit
@@ -43,6 +45,6 @@ public sealed class OutcomeBand
 
         return isValid
             ? (int)(multiplier * 100)
-            : throw new ArgumentOutOfRangeException(paramName, multiplier, "Not a valid multiplier.");
+            : throw new ArgumentOutOfRangeException(paramName, multiplier, $"Outcome '{name}': not a valid multiplier.");
     }
 }
