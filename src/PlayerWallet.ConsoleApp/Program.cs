@@ -9,9 +9,17 @@ using PlayerWallet.Core.Wallets;
 HostApplicationBuilder builder;
 GameRules rules;
 
+// The settings file is next to the program, not in the folder of the caller.
+string settingsPath = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+
+if (!File.Exists(settingsPath))
+{
+    Console.Error.WriteLine($"Invalid configuration: The settings file was not found: {settingsPath}.");
+    return 1;
+}
+
 try
 {
-    // The settings file is next to the program, not in the folder of the caller.
     builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
     {
         Args = args,

@@ -51,6 +51,7 @@ Press any key to exit.
 
 The rules of the game are in [`appsettings.json`](src/PlayerWallet.ConsoleApp/appsettings.json).
 You can change them without a new build of the code.
+The file must be next to the program. The app stops if the file is missing.
 
 | Setting | Default |
 |---|---|
