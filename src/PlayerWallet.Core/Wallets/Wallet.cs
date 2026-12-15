@@ -99,6 +99,15 @@ public sealed class Wallet(TimeProvider timeProvider)
         }
     }
 
+    /// <summary>The settlement or refund of a round, or null if the round is open or unknown.</summary>
+    public WalletTransaction? FindClose(Guid roundId)
+    {
+        lock (_lock)
+        {
+            return _closedRounds.GetValueOrDefault(roundId);
+        }
+    }
+
     private Result<WalletTransaction> CloseRound(Guid roundId, TransactionType type, Money? winAmount)
     {
         lock (_lock)

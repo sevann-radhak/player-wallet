@@ -110,6 +110,20 @@ public class BettingServiceTests
     }
 
     [Fact]
+    public void A_repeated_round_does_not_play_again()
+    {
+        Deposit(10m);
+        var roundId = Guid.NewGuid();
+        RoundResult first = _betting.PlayRound(roundId, Money.From(4m));
+        _game.Failure = new InvalidOperationException("boom");
+
+        RoundResult second = _betting.PlayRound(roundId, Money.From(4m));
+
+        Assert.Equal(first, second);
+        Assert.Equal(1, _game.Plays);
+    }
+
+    [Fact]
     public void A_repeated_round_cannot_win_after_a_refund()
     {
         Deposit(10m);
