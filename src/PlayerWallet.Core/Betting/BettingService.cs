@@ -21,7 +21,8 @@ public sealed class BettingService(Wallet wallet, IGame game, GameRules rules)
             return new RoundResult(RoundStatus.Rejected, Money.Zero, wallet.Balance, placed.Error);
         }
 
-        WalletTransaction closing = PlayAndSettle(roundId, bet);
+        // A closed round is not played again, so a repeat cannot fail in a second spin.
+        WalletTransaction closing = wallet.FindClose(roundId) ?? PlayAndSettle(roundId, bet);
 
         // The answer comes from the stored transaction, not from the last spin:
         // a repeated round returns its first result.

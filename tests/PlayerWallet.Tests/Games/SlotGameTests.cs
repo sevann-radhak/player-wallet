@@ -89,14 +89,17 @@ public class SlotGameTests
     }
 
     [Fact]
-    public void The_production_source_stays_in_range()
+    public void The_production_source_returns_every_number_of_the_range()
     {
         var random = new CryptoRandomSource();
+        var seen = new HashSet<int>();
 
         for (int i = 0; i < 1_000; i++)
         {
-            Assert.InRange(random.Next(3, 6), 3, 5);
+            seen.Add(random.Next(3, 6));
         }
+
+        Assert.Equal([3, 4, 5], seen.Order());
     }
 
     // Always the lowest number that the game accepts.
