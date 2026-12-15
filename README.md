@@ -131,7 +131,7 @@ give the same result on each run. The cost is one interface.
 
 **Expected rejections are results, failures are exceptions.**
 Insufficient funds or a bet out of limits are normal cases and return a result. A bug throws.
-The game loop logs it to stderr, tells the player and continues.
+If a round fails, the game loop logs it to stderr, refunds the bet, tells the player and continues.
 
 ## Assumptions
 
@@ -140,7 +140,7 @@ The game loop logs it to stderr, tells the player and continues.
 - A win can be equal to or less than the bet. The message shows the win, not the net result, so
   the player can read "Congrats - you won $3!" after a bet of $10.
 - The 50/40/10 split is a probability for each bet. It is not an exact count in every 100 bets.
-- A bet can have cents. More than two decimals are rejected, never rounded.
+- A bet can have cents. More than two decimals are rejected. Only an amount with more than 28 digits is rounded, because of the limit of the `decimal` type.
 - A withdrawal or a bet above the balance is rejected.
 - There is one currency and no limit for deposits, other than the range of the type.
 - The end of the input is the same as `exit`.
